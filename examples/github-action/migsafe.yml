@@ -1,0 +1,23 @@
+# Drop into .github/workflows/migsafe.yml
+name: migsafe
+on:
+  pull_request:
+  push:
+    paths:
+      - "**/migrations/**"
+      - "**/prisma/migrations/**"
+      - "**/*.sql"
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install git+https://github.com/hamarshehmhmd/migsafe.git
+      - run: migsafe check . --format annotations --color never
+      # Or use the composite action from this repo:
+      # - uses: hamarshehmhmd/migsafe@v0.1.0
+      #   with:
+      #     path: .

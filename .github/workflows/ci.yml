@@ -1,0 +1,57 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.13"]
+        include:
+          - os: macos-latest
+            python: "3.13"
+          - os: windows-latest
+            python: "3.13"
+          - os: ubuntu-24.04
+            python: "3.9"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install . pytest
+      - run: pytest -q -rs
+
+  example:
+    name: examples/dangerous fails check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install .
+      - name: dangerous must exit non-zero
+        run: |
+          if migsafe check examples/dangerous --color never; then
+            echo "expected non-zero exit" >&2
+            exit 1
+          fi
+      - name: safe must pass
+        run: migsafe check examples/safe --color never
+      - run: migsafe rules --json | python -c "import json,sys; d=json.load(sys.stdin); assert len(d)>=12"
+      - name: annotations format
+        run: |
+          set +e
+          migsafe check examples/dangerous --format annotations --color never
+          rc=$?
+          set -e
+          test "$rc" -eq 1
+
+  install-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: MIGSAFE_REF=${{ github.sha }} sh install.sh
+      - run: ~/.local/bin/migsafe --version || migsafe --version

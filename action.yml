@@ -1,0 +1,40 @@
+name: migsafe
+description: Scan Postgres migration SQL for lock-heavy / outage-prone patterns
+author: Mohammad Hamarsheh
+branding:
+  icon: database
+  color: red
+inputs:
+  path:
+    description: Path(s) to scan (space-separated)
+    required: false
+    default: "."
+  fail-on:
+    description: Comma-separated severities that fail the job
+    required: false
+    default: "high,critical"
+  dsn:
+    description: Optional Postgres DSN for live table-size enrichment
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - name: Install migsafe
+      shell: bash
+      run: pip install "${{ github.action_path }}"
+    - name: Run migsafe check
+      shell: bash
+      env:
+        MIGSAFE_DSN: ${{ inputs.dsn }}
+      run: |
+        EXTRA=()
+        if [ -n "$MIGSAFE_DSN" ]; then
+          EXTRA+=(--dsn "$MIGSAFE_DSN")
+          pip install 'psycopg[binary]' >/dev/null
+        fi
+        migsafe check ${{ inputs.path }} --fail-on "${{ inputs.fail-on }}" --format annotations --color never "${EXTRA[@]}"

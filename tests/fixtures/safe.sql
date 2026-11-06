@@ -1,0 +1,7 @@
+CREATE INDEX CONCURRENTLY t_x ON t (x);
+DROP INDEX CONCURRENTLY t_x;
+ALTER TABLE t ADD COLUMN nickname text;
+ALTER TABLE t ADD CONSTRAINT t_chk CHECK (x > 0) NOT VALID;
+ALTER TABLE t VALIDATE CONSTRAINT t_chk;
+-- commented out danger:
+-- ALTER TABLE t ADD COLUMN created_at timestamptz DEFAULT now();

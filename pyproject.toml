@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "migsafe"
+version = "0.1.0"
+description = "Scan Postgres migration SQL for lock-heavy / outage-prone patterns; CI-friendly risk scoring."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{name = "Mohammad Hamarsheh"}]
+requires-python = ">=3.9"
+dependencies = []
+keywords = [
+  "postgres", "postgresql", "migration", "schema", "ddl",
+  "ci", "locks", "strong-migrations", "squawk", "database",
+]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.optional-dependencies]
+live = ["psycopg[binary]>=3.1"]
+
+[project.urls]
+Homepage = "https://github.com/hamarshehmhmd/migsafe"
+Issues = "https://github.com/hamarshehmhmd/migsafe/issues"
+
+[project.scripts]
+migsafe = "migsafe.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
