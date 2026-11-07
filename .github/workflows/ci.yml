@@ -55,3 +55,24 @@ jobs:
       - uses: actions/checkout@v4
       - run: MIGSAFE_REF=${{ github.sha }} sh install.sh
       - run: ~/.local/bin/migsafe --version || migsafe --version
+
+  action:
+    name: composite action inputs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: safe migrations pass
+        uses: ./
+        with:
+          path: examples/safe
+          fail-on: high,critical
+      - name: dangerous migrations fail the check
+        id: danger
+        continue-on-error: true
+        uses: ./
+        with:
+          path: examples/dangerous
+          fail-on: high,critical
+      - name: dangerous step exits non-zero
+        shell: bash
+        run: test "${{ steps.danger.outcome }}" = "failure"

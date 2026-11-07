@@ -6,15 +6,21 @@ branding:
   color: red
 inputs:
   path:
-    description: Path(s) to scan (space-separated)
+    description: >-
+      Space-separated paths to scan. A leading ~ is expanded. Tokens that
+      start with "-" or contain shell metacharacters are rejected.
     required: false
     default: "."
   fail-on:
-    description: Comma-separated severities that fail the job
+    description: >-
+      Comma-separated severities that fail the job
+      (info, low, medium, high, critical).
     required: false
     default: "high,critical"
   dsn:
-    description: Optional Postgres DSN for live table-size enrichment
+    description: >-
+      Optional Postgres DSN for live table-size enrichment.
+      Passed through as a single argument.
     required: false
     default: ""
 runs:
@@ -26,15 +32,15 @@ runs:
         python-version: "3.13"
     - name: Install migsafe
       shell: bash
-      run: pip install "${{ github.action_path }}"
+      run: pip install "$GITHUB_ACTION_PATH"
+    - name: Install live extra
+      if: inputs.dsn != ''
+      shell: bash
+      run: pip install 'psycopg[binary]'
     - name: Run migsafe check
       shell: bash
       env:
+        MIGSAFE_PATH: ${{ inputs.path }}
+        MIGSAFE_FAIL_ON: ${{ inputs.fail-on }}
         MIGSAFE_DSN: ${{ inputs.dsn }}
-      run: |
-        EXTRA=()
-        if [ -n "$MIGSAFE_DSN" ]; then
-          EXTRA+=(--dsn "$MIGSAFE_DSN")
-          pip install 'psycopg[binary]' >/dev/null
-        fi
-        migsafe check ${{ inputs.path }} --fail-on "${{ inputs.fail-on }}" --format annotations --color never "${EXTRA[@]}"
+      run: python "$GITHUB_ACTION_PATH/scripts/action_check.py"

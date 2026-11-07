@@ -66,13 +66,58 @@ migsafe check examples/safe
 
 ### CI
 
-Drop in [`examples/github-action/migsafe.yml`](examples/github-action/migsafe.yml), use the composite [`action.yml`](action.yml), or:
-
 ```sh
 migsafe check . --format annotations --fail-on high,critical
 ```
 
 `--format json` is available for custom dashboards.
+
+### GitHub Action
+
+The composite action in [`action.yml`](action.yml) sets up Python 3.13, installs this repository, and runs:
+
+```sh
+migsafe check <path…> --fail-on <fail-on> --format annotations --color never [--dsn <dsn>]
+```
+
+`path` is split on whitespace into separate arguments. A leading `~` is expanded; every other token is literal (globs are not expanded). `fail-on` is a single argument. `dsn`, when set, is a single `--dsn` argument and selects the optional `psycopg` install. The action does not define outputs. Findings are GitHub annotations, and the step exits `1` when a finding's severity is listed in `fail-on`.
+
+| Input | Required | Default | What it accepts |
+| --- | --- | --- | --- |
+| `path` | no | `.` | Space-separated filesystem paths. Tokens that start with `-` or contain shell metacharacters are rejected. |
+| `fail-on` | no | `high,critical` | Comma-separated `info`, `low`, `medium`, `high`, `critical`. Blank means the default. |
+| `dsn` | no | empty | Postgres DSN, passed through unchanged except that control characters are rejected. |
+
+The published release tag is [`v0.1.0`](https://github.com/hamarshehmhmd/migsafe/releases/tag/v0.1.0). That copy of `action.yml` pastes `path` and `fail-on` into the shell script. This repository's package version **0.1.1** is the planned composite-action release. **`v0.1.1` is not tagged yet.** After the tag exists, checkout the repo and call the action:
+
+```yaml
+name: migsafe
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hamarshehmhmd/migsafe@v0.1.1
+        with:
+          path: .
+          fail-on: high,critical
+          # dsn: ${{ secrets.MIGSAFE_DSN }}
+```
+
+Until that tag exists, use the CLI workflow in [`examples/github-action/migsafe.yml`](examples/github-action/migsafe.yml). That workflow can pin the existing release:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: actions/setup-python@v5
+  with:
+    python-version: "3.13"
+- run: pip install git+https://github.com/hamarshehmhmd/migsafe.git@v0.1.0
+- run: migsafe check . --format annotations --fail-on high,critical --color never
+```
 
 ### What it finds
 
