@@ -115,7 +115,7 @@ Until that tag exists, use the CLI workflow in [`examples/github-action/migsafe.
 - uses: actions/setup-python@v5
   with:
     python-version: "3.13"
-- run: pip install git+https://github.com/hamarshehmhmd/migsafe.git@v0.1.0
+- run: pip install git+https://github.com/hamarshehmhmd/migsafe.git@v0.1.1
 - run: migsafe check . --format annotations --fail-on high,critical --color never
 ```
 
