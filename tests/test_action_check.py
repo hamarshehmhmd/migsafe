@@ -289,6 +289,7 @@ def test_unicode_path_and_tab_separated_severities_stay_literal():
 
 def test_leading_tilde_expands_without_a_shell(monkeypatch, tmp_path: Path):
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     command = action_check.build_check_command("~/migrations", "high", None)
     assert command[2] == str(tmp_path / "migrations")
     assert action_check.build_check_command("~", "high", None)[2] == str(tmp_path)
